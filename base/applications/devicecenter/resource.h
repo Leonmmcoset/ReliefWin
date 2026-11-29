@@ -1,0 +1,62 @@
+/*
+ * PROJECT:     ReliefWin Device Center
+ * LICENSE:     GPL-3.0-or-later (https://spdx.org/licenses/GPL-3.0-or-later)
+ * PURPOSE:     Localized user interface identifiers
+ * COPYRIGHT:   Copyright 2026 ReliefWin contributors
+ */
+
+#pragma once
+#define IDS_TITLE 2000
+#define IDS_UNKNOWN 2001
+#define IDS_FAILED 2002
+#define IDS_NO_MATCH 2003
+#define IDS_CHANGED 2004
+#define IDS_PROTECTED_ERROR 2005
+#define IDS_DISCONNECTED 2006
+#define IDS_STATE_UNKNOWN 2007
+#define IDS_MISSING 2008
+#define IDS_PROBLEM 2009
+#define IDS_WORKING 2010
+#define IDS_PRESENT 2011
+#define IDS_BACKUP 2012
+#define IDS_RESTORE 2013
+#define IDS_INSTALL 2014
+#define IDS_SUCCEEDED 2015
+#define IDS_RESTART 2016
+#define IDS_INTERRUPTED 2017
+#define IDS_LOADING 2018
+#define IDS_REFRESH 2019
+#define IDS_SCAN 2020
+#define IDS_RECOVERY 2021
+#define IDS_SEARCH 2022
+#define IDS_CONNECTED 2023
+#define IDS_PROBLEMS 2024
+#define IDS_ALL 2025
+#define IDS_DEVICES 2026
+#define IDS_HISTORY 2027
+#define IDS_SELECT 2028
+#define IDS_EXPORT 2029
+#define IDS_TIME 2030
+#define IDS_DEVICE 2031
+#define IDS_ACTION 2032
+#define IDS_VERSION 2033
+#define IDS_RESULT 2034
+#define IDS_STATUS 2035
+#define IDS_CLASS 2036
+#define IDS_PROVIDER 2037
+#define IDS_INSTANCE 2038
+#define IDS_INF 2039
+#define IDS_DATE 2040
+#define IDS_HARDWARE_IDS 2041
+#define IDS_WORKING_JOB 2042
+#define IDS_FINISHING 2043
+#define IDS_SUMMARY 2044
+#define IDS_READY 2045
+#define IDS_READ_ONLY 2046
+#define IDS_BAD_RECORDS 2047
+#define IDS_CONFIRM_INSTALL 2048
+#define IDS_EXPORTED 2049
+#define IDS_JOURNAL_FAILED 2050
+#define IDS_PICK_INF 2051
+#define IDS_CONFIRM_RESTORE 2052
+#define IDS_EXPORT_FOLDER 2053

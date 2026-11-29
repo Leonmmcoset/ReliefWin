@@ -790,4 +790,7 @@ STRINGTABLE
 BEGIN
     IDS_OOBE_PREVIEW "Preview first-run setup"
     IDS_OOBE_PREVIEW_DESC "Explore the first-run experience without changing settings or accounts."
+    IDS_DEVICE_CENTER "Driver and Device Center"
+    IDS_DEVICE_CENTER_DESC "Find problem devices, install local INFs, back up and restore drivers"
+    IDS_DEVICE_CENTER_OPEN "Open"
 END

@@ -22,6 +22,7 @@ QuickLaunchShortcuts=26, Microsoft\Internet Explorer\Quick Launch
 %SystemRoot%\system32\servman.exe, %SERVMAN_TITLE%, %SERVMAN_DESC%, 0
 %SystemRoot%\system32\devmgmt.exe, %DEVMGMT_TITLE%, %DEVMGMT_DESC%, 0
 %SystemRoot%\system32\lntdrv.exe, %LNTDRV_TITLE%, %LNTDRV_DESC%, 0
+%SystemRoot%\system32\devicecenter.exe, %DEVICECENTER_TITLE%, %DEVICECENTER_DESC%, 0
 %SystemRoot%\system32\diskmgmt.exe, %DISKMGMT_TITLE%, %DISKMGMT_DESC%, 0
 %SystemRoot%\system32\eventvwr.exe, %EVENTVWR_TITLE%, %EVENTVWR_DESC%, 0
 %SystemRoot%\system32\msconfig.exe, %MSCONFIG_TITLE%, %MSCONFIG_DESC%, 0
@@ -109,6 +110,8 @@ LNTGET_DESC=Search, download, and install software
 COMPONENTS_TITLE=Optional Components
 COMPONENTS_DESC=Download and install optional ReliefWin components
 LNTDRV_TITLE=ReliefWin Driver Installer
+DEVICECENTER_TITLE=ReliefWin Driver and Device Center
+DEVICECENTER_DESC=View devices, install local drivers, back up and restore driver packages
 LNTDRV_DESC=Install drivers from the Microsoft Update Catalog
 EVENTVWR_TITLE=Event Viewer
 EVENTVWR_DESC=Launch Event Viewer
@@ -191,6 +194,8 @@ LNTGET_DESC=Search, download, and install software
 COMPONENTS_TITLE=オプション コンポーネント
 COMPONENTS_DESC=ReliefWin のオプション コンポーネントをダウンロードしてインストールします
 LNTDRV_TITLE=ReliefWin ドライバー インストーラー
+DEVICECENTER_TITLE=ReliefWin ドライバーとデバイス センター
+DEVICECENTER_DESC=デバイスの確認、ローカルドライバーのインストール、バックアップと復元
 LNTDRV_DESC=Microsoft Update カタログからドライバーをインストールします
 EVENTVWR_TITLE=イベント ビューア
 EVENTVWR_DESC=イベント ビューアを起動します
@@ -270,6 +275,8 @@ COMPONENTS_DESC=下载并安装 ReliefWin 可选组件
 NETASSIST_TITLE=网络协助
 NETASSIST_DESC=显示用于向 ReliefWin 开发者请求网络协助的密钥
 LNTDRV_TITLE=ReliefWin 驱动程序安装程序
+DEVICECENTER_TITLE=ReliefWin 驱动与设备中心
+DEVICECENTER_DESC=查看设备、安装本地驱动、备份和还原驱动包
 LNTDRV_DESC=从 Microsoft Update 目录安装驱动程序
 EVENTVWR_TITLE=事件查看器
 EVENTVWR_DESC=启动事件查看器

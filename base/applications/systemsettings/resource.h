@@ -783,3 +783,6 @@
 #define IDS_ENCRYPTION_DESC            861
 #define IDS_OOBE_PREVIEW               862
 #define IDS_OOBE_PREVIEW_DESC          863
+#define IDS_DEVICE_CENTER             864
+#define IDS_DEVICE_CENTER_DESC        865
+#define IDS_DEVICE_CENTER_OPEN        866

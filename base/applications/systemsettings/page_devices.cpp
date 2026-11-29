@@ -508,6 +508,8 @@ BuildDevices(PageBuilder &page)
             CloseHandle(radio);
     }
     page.Group();
+    page.Button(Str(IDS_DEVICE_CENTER), Str(IDS_DEVICE_CENTER_DESC), L"desktop_20_regular", Str(IDS_DEVICE_CENTER_OPEN),
+                [](int) { Launch(L"devicecenter.exe"); });
     page.Navigate(Str(IDS_PAGE_BLUETOOTH), bluetooth.empty() ? Str(IDS_BT_DESC) : bluetooth, L"bluetooth_20_regular",
                   PageId::Bluetooth).Keywords = Str(IDS_BT_KEYWORDS);
     page.Navigate(Str(IDS_PAGE_MOUSE), Str(IDS_MOUSE_DESC), L"cursor_20_regular", PageId::Mouse);

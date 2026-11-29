@@ -790,4 +790,7 @@ STRINGTABLE
 BEGIN
     IDS_OOBE_PREVIEW "体验首次设置"
     IDS_OOBE_PREVIEW_DESC "查看首次开机向导，不更改系统设置或账户。"
+    IDS_DEVICE_CENTER "驱动与设备中心"
+    IDS_DEVICE_CENTER_DESC "查看问题设备、安装本地 INF、备份和还原驱动"
+    IDS_DEVICE_CENTER_OPEN "打开"
 END

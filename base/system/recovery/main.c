@@ -407,7 +407,7 @@ DialogProc(HWND Dialog, UINT Message, WPARAM WParam, LPARAM LParam)
             SetDlgItemTextW(Dialog, IDC_STATUS, Text(IDS_READY));
             FindTargets(Dialog);
             FindBcd(Dialog);
-            SelectPage(Dialog, 0);
+            SelectPage(Dialog, LParam == 1 ? 1 : 0);
             return TRUE;
         }
         case WM_NOTIFY:
@@ -494,13 +494,21 @@ wWinMain(HINSTANCE Current, HINSTANCE Previous, PWSTR CommandLine, int Show)
     INT_PTR Result;
     int Count;
     PWSTR *Arguments;
+    UINT InitialPage = 0;
 
     UNREFERENCED_PARAMETER(Previous);
     UNREFERENCED_PARAMETER(CommandLine);
     UNREFERENCED_PARAMETER(Show);
     Instance = Current;
     Arguments = CommandLineToArgvW(GetCommandLineW(), &Count);
-    Environment = Arguments && Count == 2 && !_wcsicmp(Arguments[1], L"/environment");
+    if (Arguments)
+    {
+        for (int Index = 1; Index < Count; ++Index)
+        {
+            if (!_wcsicmp(Arguments[Index], L"/environment")) Environment = TRUE;
+            if (!_wcsicmp(Arguments[Index], L"/drivers")) InitialPage = 1;
+        }
+    }
     if (Arguments) LocalFree(Arguments);
     Mutex = CreateMutexW(NULL, FALSE, L"Local\\ReliefWinRecoveryCenter");
     if (!Mutex) return GetLastError();
@@ -513,7 +521,7 @@ wWinMain(HINSTANCE Current, HINSTANCE Previous, PWSTR CommandLine, int Show)
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if (Environment) EnvironmentColors();
     InitCommonControlsEx(&Controls);
-    Result = DialogBoxParamW(Instance, MAKEINTRESOURCEW(IDD_RECOVERY), NULL, DialogProc, 0);
+    Result = DialogBoxParamW(Instance, MAKEINTRESOURCEW(IDD_RECOVERY), NULL, DialogProc, InitialPage);
     CoUninitialize();
     CloseHandle(Mutex);
     return Result == -1 ? GetLastError() : 0;

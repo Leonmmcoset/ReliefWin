@@ -1276,6 +1276,10 @@ BuildRecovery(PageBuilder &page)
     int pagingIndex = 0, dumpIndex = 1;
     DWORD enabled = 7, filter = 0, reboot = 1;
 
+    page.Group(Str(IDS_RELATED));
+    page.Button(Str(IDS_DEVICE_CENTER), Str(IDS_DEVICE_CENTER_DESC), L"desktop_20_regular", Str(IDS_DEVICE_CENTER_OPEN),
+                [](int) { Launch(L"devicecenter.exe"); });
+
     if (!page.Indexing)
     {
         entry = ReadFirstPagingFile(&present);
