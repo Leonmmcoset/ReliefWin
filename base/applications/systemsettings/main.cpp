@@ -19,7 +19,7 @@ extern "C"
 #include <reliefwin/dwmsettings.h>
 #include <algorithm>
 
-using namespace ShellFrame;
+using namespace ReliefUI;
 
 #define IDC_SEARCH 100
 #define IDC_SCROLL 101
@@ -316,7 +316,7 @@ protected:
     void ApplyControlTheme(HWND hwnd)
     {
         if (hwnd)
-            SetWindowTheme(hwnd, LightControls() ? L"ContentLight" : NULL, NULL);
+            RuiApplyControlTheme(hwnd, m_Theme.Handle());
     }
 
     void PlaceWindow()
@@ -384,32 +384,10 @@ protected:
 
     void PaintPanel(Canvas &canvas, const RECT &client, const RECT &paint)
     {
-        COLORREF color = m_Theme.Colors().Window;
-        Gdiplus::SolidBrush fill(Gdiplus::Color(255, GetRValue(color), GetGValue(color), GetBValue(color)));
-        int left = PanelLeft(), top = CaptionHeight(), radius = PanelRadius();
-        RECT corner = { left, top, GlassWidth(), GlassTop() }, part;
-        RECT edges[] = { { GlassWidth(), top, client.right, GlassTop() },
-                         { left, GlassTop(), GlassWidth(), client.bottom } };
-        RECT body = { GlassWidth(), GlassTop(), client.right, client.bottom };
-
-        if (IntersectRect(&part, &body, &paint))
-            canvas.Fill(part, color);
-        for (const RECT &edge : edges)
-        {
-            if (IntersectRect(&part, &edge, &paint))
-                canvas.Graphics().FillRectangle(&fill, Gdiplus::Rect(part.left, part.top, part.right - part.left,
-                                                                     part.bottom - part.top));
-        }
-        if (IntersectRect(&part, &corner, &paint))
-        {
-            Gdiplus::GraphicsPath path(Gdiplus::FillModeAlternate);
-            float x = (float)left, y = (float)top, size = (float)radius;
-
-            path.AddArc(x, y, size * 2.0f, size * 2.0f, 180.0f, 90.0f);
-            path.AddLine(x + size, y, x + size, y + size);
-            path.CloseFigure();
-            canvas.Graphics().FillPath(&fill, &path);
-        }
+        RECT panel = { PanelLeft(), CaptionHeight(), client.right, client.bottom };
+        RECT part;
+        if (IntersectRect(&part, &panel, &paint))
+            canvas.FillPanel(panel, (float)PanelRadius(), m_Theme.Colors().Window);
     }
 
     LRESULT HandleMessage(UINT msg, WPARAM wParam, LPARAM lParam) override
@@ -1166,7 +1144,7 @@ private:
     {
         RECT tile = AccountRect(), avatar, name, kind;
 
-        canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+        canvas.Flush();
         if (m_HotAccount || TopLevel(m_Page) == PageId::Accounts)
             FillRoundSmooth(canvas.Dc(), tile, m_Theme.ScaleF(6.0f),
                             GlassTint(TopLevel(m_Page) == PageId::Accounts ? 26 : 13));
@@ -1212,7 +1190,7 @@ private:
             return;
         clip = CreateRectRgnIndirect(&view);
         SelectClipRgn(canvas.Dc(), clip);
-        canvas.Graphics().SetClip(Gdiplus::Rect(view.left, view.top, view.right - view.left, view.bottom - view.top));
+        canvas.SetClip(view);
         for (size_t g = 0; g < m_Groups.size(); g++)
         {
             RECT title = ScreenBox(m_GroupTitles[g]), box = ScreenBox(m_GroupBoxes[g]), extent;
@@ -1242,7 +1220,7 @@ private:
                 continue;
             PaintRow(canvas, (int)i);
         }
-        canvas.Graphics().ResetClip();
+        canvas.ResetClip();
         SelectClipRgn(canvas.Dc(), NULL);
         DeleteObject(clip);
     }
@@ -1280,7 +1258,7 @@ private:
             glyph.bottom = glyph.top + size;
             if (row.Image)
             {
-                canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+                canvas.Flush();
                 DrawIconEx(canvas.Dc(), glyph.left - m_Theme.Scale(2), glyph.top - m_Theme.Scale(2), row.Image,
                            size + m_Theme.Scale(4), size + m_Theme.Scale(4), 0, NULL, DI_NORMAL);
             }
@@ -1344,7 +1322,7 @@ private:
 
         if (row.Image)
         {
-            canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+            canvas.Flush();
             DrawIconEx(canvas.Dc(), badge.left, badge.top, row.Image, badge.right - badge.left,
                        badge.bottom - badge.top, 0, NULL, DI_NORMAL);
         }
@@ -1723,14 +1701,25 @@ private:
 
     HWND AddControl(LPCWSTR className, LPCWSTR text, DWORD style, int place, int action)
     {
-        HWND hwnd = CreateWindowExW(0, className, text, WS_CHILD | WS_CLIPSIBLINGS | style, 0, 0, 0, 0, m_hwnd,
-                                    (HMENU)(INT_PTR)(IDC_ROW_FIRST + m_Controls.size()), Instance, NULL);
+        UINT kind;
+        if (!lstrcmpW(className, WC_BUTTONW))
+            kind = (style & BS_TYPEMASK) == BS_CHECKBOX ? RUI_CONTROL_TOGGLE : RUI_CONTROL_BUTTON;
+        else if (!lstrcmpW(className, WC_COMBOBOXW))
+            kind = RUI_CONTROL_CHOICE;
+        else if (!lstrcmpW(className, TRACKBAR_CLASSW))
+            kind = RUI_CONTROL_SLIDER;
+        else if (!lstrcmpW(className, PROGRESS_CLASSW))
+            kind = RUI_CONTROL_PROGRESS;
+        else
+            return NULL;
+        RUI_CONTROL_OPTIONS options = { sizeof(options), kind, m_hwnd,
+            IDC_ROW_FIRST + m_Controls.size(), text, {}, WS_CLIPSIBLINGS | style, 0, m_Theme.Handle() };
+        HWND hwnd = NULL;
+        RuiCreateControl(&options, &hwnd);
         RowControl control = { hwnd, place, action, 0, NULL };
 
         if (!hwnd)
             return NULL;
-        ApplyControlTheme(hwnd);
-        SendMessageW(hwnd, WM_SETFONT, (WPARAM)m_Theme.Font(TextStyle::Body), FALSE);
         m_Controls.push_back(control);
         return hwnd;
     }

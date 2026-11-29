@@ -14,7 +14,7 @@
 extern "C" {
 #include <ndk/exfuncs.h>
 }
-#include <shellframe.h>
+#include <reliefui.hpp>
 #include "logonui.h"
 
 #define LOGONUI_TIMER_ANIMATION 1
@@ -508,7 +508,7 @@ Glyph(Gdiplus::Graphics &Graphics, PCWSTR Name, const RECT &Rect, int Size, COLO
 {
     Gdiplus::REAL x = (Rect.left + Rect.right - Size) / 2.0f, y = (Rect.top + Rect.bottom - Size) / 2.0f;
 
-    ShellFrame::FillIcon(Graphics, Name, Gdiplus::RectF(x, y, (Gdiplus::REAL)Size, (Gdiplus::REAL)Size), Color);
+    ReliefUI::FillIcon(Graphics, Name, Gdiplus::RectF(x, y, (Gdiplus::REAL)Size, (Gdiplus::REAL)Size), Color);
 }
 
 static void

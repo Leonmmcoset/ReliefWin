@@ -5,11 +5,11 @@
  * COPYRIGHT:   Copyright 2026 Ahmed ARIF <arif.ing@outlook.com>
  */
 
-#include "shellframe.h"
+#include "private.h"
 #include <stdlib.h>
 #include <string.h>
 
-namespace ShellFrame
+namespace ReliefUIImpl
 {
 
 struct ICON_SOURCE
@@ -218,18 +218,15 @@ LookupIcon(LPCWSTR name, float *viewBox)
     return NULL;
 }
 
-Gdiplus::GraphicsPath *
-IconPath(LPCWSTR name, float *viewBox)
+BOOL
+HasIcon(LPCWSTR name)
 {
-    Gdiplus::GraphicsPath *path;
-
-    AcquireSRWLockExclusive(&CacheLock);
-    path = LookupIcon(name, viewBox);
-    ReleaseSRWLockExclusive(&CacheLock);
-    return path;
+    for (unsigned i = 0; i < IconSourceCount; ++i)
+        if (!lstrcmpW(IconSources[i].Name, name)) return TRUE;
+    return FALSE;
 }
 
-void
+BOOL
 FillIcon(Gdiplus::Graphics &graphics, LPCWSTR name, const Gdiplus::RectF &rc, COLORREF color)
 {
     float viewBox = 0.0f;
@@ -237,6 +234,7 @@ FillIcon(Gdiplus::Graphics &graphics, LPCWSTR name, const Gdiplus::RectF &rc, CO
     Gdiplus::SolidBrush brush(Gdiplus::Color(255, GetRValue(color), GetGValue(color), GetBValue(color)));
     Gdiplus::GraphicsState state;
     float scale;
+    BOOL result = FALSE;
 
     AcquireSRWLockExclusive(&CacheLock);
     path = LookupIcon(name, &viewBox);
@@ -247,10 +245,11 @@ FillIcon(Gdiplus::Graphics &graphics, LPCWSTR name, const Gdiplus::RectF &rc, CO
         graphics.TranslateTransform(rc.X + (rc.Width - viewBox * scale) / 2.0f,
                                     rc.Y + (rc.Height - viewBox * scale) / 2.0f);
         graphics.ScaleTransform(scale, scale);
-        graphics.FillPath(&brush, path);
+        result = graphics.FillPath(&brush, path) == Gdiplus::Ok;
         graphics.Restore(state);
     }
     ReleaseSRWLockExclusive(&CacheLock);
+    return result;
 }
 
 HICON
@@ -269,7 +268,8 @@ CreateGlyphIcon(LPCWSTR name, int size, COLORREF color)
         graphics.Clear(Gdiplus::Color(0, 0, 0, 0));
         graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
         graphics.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
-        FillIcon(graphics, name, Gdiplus::RectF(0.0f, 0.0f, (float)size, (float)size), color);
+        if (!FillIcon(graphics, name, Gdiplus::RectF(0.0f, 0.0f, (float)size, (float)size), color))
+            return NULL;
     }
 
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
@@ -304,6 +304,11 @@ Startup()
     BOOL started = TRUE;
 
     AcquireSRWLockExclusive(&CacheLock);
+    if (StartupCount == MAXLONG)
+    {
+        ReleaseSRWLockExclusive(&CacheLock);
+        return FALSE;
+    }
     if (!StartupCount)
     {
         Gdiplus::GdiplusStartupInput input;

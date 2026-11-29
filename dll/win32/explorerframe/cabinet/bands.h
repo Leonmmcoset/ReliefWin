@@ -7,11 +7,11 @@
 
 #pragma once
 
-#include <shellframe.h>
+#include <reliefui.hpp>
 
 #define CABINET_MAX_CRUMBS 32
 
-typedef ShellFrame::BandPalette CabinetPalette;
+typedef ReliefUI::BandPalette CabinetPalette;
 
 void CabinetGetPalette(CabinetPalette *palette);
 BOOL CabinetComposedFrame(VOID);
@@ -19,7 +19,7 @@ HIMAGELIST CabinetGlyphImages(const LPCWSTR *names, UINT count, int size, COLORR
 void CabinetFillRound(HDC dc, const RECT &rc, int radius, COLORREF color);
 LRESULT CabinetToolbarCustomDraw(NMTBCUSTOMDRAW *draw, COLORREF base);
 
-class ICabinetBandHost : public ShellFrame::TabBandHost
+class ICabinetBandHost : public ReliefUI::TabBandHost
 {
 public:
     virtual void OnAddressNavigate(PCIDLIST_ABSOLUTE pidl) = 0;
@@ -71,7 +71,7 @@ protected:
     LRESULT HandleMessage(UINT msg, WPARAM wParam, LPARAM lParam) override;
 
 private:
-    ShellFrame::TabBand m_Band;
+    ReliefUI::TabBand m_Band;
 };
 
 class CCabinetAddressBand : public CCabinetBand

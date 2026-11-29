@@ -1,0 +1,10 @@
+/*
+ * PROJECT:     ReliefUI SDK example
+ * LICENSE:     LGPL-2.1-or-later (https://spdx.org/licenses/LGPL-2.1-or-later)
+ * PURPOSE:     Enable visual styles and per-monitor DPI in the SDK sample
+ * COPYRIGHT:   Copyright 2026 ReliefWin contributors
+ */
+
+#include <winuser.h>
+
+1 RT_MANIFEST "demo.manifest"

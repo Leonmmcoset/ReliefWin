@@ -5,7 +5,7 @@
  * COPYRIGHT:   Copyright 2026 Ahmed ARIF <arif.ing@outlook.com>
  */
 
-#include "shellframe.h"
+#include "private.h"
 
 #include <shlobj.h>
 #include <shellapi.h>
@@ -14,7 +14,7 @@
 #include <commoncontrols.h>
 #include <reliefwin/dwmframe.h>
 
-namespace ShellFrame
+namespace ReliefUIImpl
 {
 
 static COLORREF
@@ -182,6 +182,17 @@ TabBand::~TabBand()
         SetWindowLongPtrW(m_hwnd, GWLP_USERDATA, 0);
 }
 
+void
+TabBand::ReleaseClass(LPCWSTR name)
+{
+    HINSTANCE instance = NULL;
+    WNDCLASSEXW wc = { sizeof(wc) };
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       (LPCWSTR)&TabBand::WindowProc, &instance);
+    if (GetClassInfoExW(instance, name, &wc) && wc.lpfnWndProc == WindowProc)
+        UnregisterClassW(name, instance);
+}
+
 LRESULT CALLBACK
 TabBand::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -229,6 +240,11 @@ TabBand::Create(HWND parent, TabBandHost *host, HFONT font, LPCWSTR className)
         wc.lpszClassName = className;
         if (!RegisterClassExW(&wc))
             return FALSE;
+    }
+    else if (wc.lpfnWndProc != WindowProc)
+    {
+        SetLastError(ERROR_CLASS_ALREADY_EXISTS);
+        return FALSE;
     }
     return CreateWindowExW(0, className, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
                            0, 0, 0, 0, parent, NULL, instance, this) != NULL;

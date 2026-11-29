@@ -17,7 +17,7 @@
 #define SHELLFRAME_CUSTOM_CAPTION_BUTTONS 0
 #endif
 
-namespace ShellFrame
+namespace ReliefUIImpl
 {
 
 enum class TextStyle
@@ -105,16 +105,18 @@ public:
     ~Canvas();
 
     HDC Dc() const { return m_Dc; }
+    bool Valid() const { return m_Dc && m_Bitmap && m_OldBitmap && m_OldBitmap != HGDI_ERROR && m_Graphics; }
     Gdiplus::Graphics &Graphics() { return *m_Graphics; }
 
-    void Fill(const RECT &rc, COLORREF color);
-    void FillRound(const RECT &rc, float radius, COLORREF color);
-    void FrameRound(const RECT &rc, float radius, COLORREF color, float width = 1.0f);
-    void FillEllipse(const RECT &rc, COLORREF color);
-    void Line(int x1, int y1, int x2, int y2, COLORREF color);
-    void Text(LPCWSTR text, const RECT &rc, HFONT font, COLORREF color, UINT format);
-    SIZE MeasureText(LPCWSTR text, HFONT font);
-    void Icon(LPCWSTR name, const RECT &rc, COLORREF color);
+    BOOL Fill(const RECT &rc, COLORREF color);
+    BOOL FillRound(const RECT &rc, float radius, COLORREF color);
+    BOOL FrameRound(const RECT &rc, float radius, COLORREF color, float width = 1.0f);
+    BOOL FillEllipse(const RECT &rc, COLORREF color);
+    BOOL Line(int x1, int y1, int x2, int y2, COLORREF color);
+    BOOL Text(LPCWSTR text, const RECT &rc, HFONT font, COLORREF color, UINT format);
+    BOOL MeasureText(LPCWSTR text, HFONT font, SIZE *size);
+    BOOL Icon(LPCWSTR name, const RECT &rc, COLORREF color);
+    BOOL Panel(const RECT &rc, float radius, COLORREF color);
 
 private:
     HDC m_Target;
@@ -127,11 +129,11 @@ private:
 
 BOOL Startup();
 void Shutdown();
-Gdiplus::GraphicsPath *IconPath(LPCWSTR name, float *viewBox);
+BOOL HasIcon(LPCWSTR name);
 HICON CreateGlyphIcon(LPCWSTR name, int size, COLORREF color);
-void FillRoundSmooth(HDC hdc, const RECT &rc, float radius, COLORREF color);
-void FillRoundGlass(HDC hdc, const RECT &rc, float radius, COLORREF color, BYTE opacity);
-void FillIcon(Gdiplus::Graphics &graphics, LPCWSTR name, const Gdiplus::RectF &rc, COLORREF color);
+BOOL FillRoundSmooth(HDC hdc, const RECT &rc, float radius, COLORREF color);
+BOOL FillRoundGlass(HDC hdc, const RECT &rc, float radius, COLORREF color, BYTE opacity);
+BOOL FillIcon(Gdiplus::Graphics &graphics, LPCWSTR name, const Gdiplus::RectF &rc, COLORREF color);
 
 class NavigationButtons
 {
@@ -142,13 +144,14 @@ public:
     BOOL Create(HWND parent, const Theme &theme, UINT backId, UINT forwardId, LPCWSTR backTip, LPCWSTR forwardTip,
                 COLORREF glyph, COLORREF disabled);
     void Destroy();
-    void SetColors(COLORREF glyph, COLORREF disabled);
+    BOOL SetColors(COLORREF glyph, COLORREF disabled);
     void Place(int left, int centerY);
     void Enable(BOOL back, BOOL forward);
     BOOL OnNotify(const NMHDR *header, LRESULT *result, COLORREF background);
     HWND Window() const { return m_hwnd; }
 
 private:
+    static LRESULT CALLBACK WindowProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
     HWND m_hwnd;
     HIMAGELIST m_Images;
     HIMAGELIST m_Disabled;
@@ -189,6 +192,7 @@ public:
     HWND Create(LPCWSTR className, LPCWSTR title, HICON icon, int width, int height, int showCmd);
     HWND Window() const { return m_hwnd; }
     Theme &CurrentTheme() { return m_Theme; }
+    static void ReleaseClass(LPCWSTR name);
 
 protected:
     virtual LRESULT HandleMessage(UINT msg, WPARAM wParam, LPARAM lParam);
@@ -292,6 +296,7 @@ public:
     void SetOpaque(COLORREF background, COLORREF activeFill);
     void SetMenuButton(BOOL show);
     void SetFont(HFONT font);
+    static void ReleaseClass(LPCWSTR name);
 
 private:
     struct Tab

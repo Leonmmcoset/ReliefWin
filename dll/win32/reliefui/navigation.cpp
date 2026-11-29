@@ -5,9 +5,9 @@
  * COPYRIGHT:   Copyright 2026 Ahmed ARIF <arif.ing@outlook.com>
  */
 
-#include "shellframe.h"
+#include "private.h"
 
-namespace ShellFrame
+namespace ReliefUIImpl
 {
 
 static HIMAGELIST
@@ -19,10 +19,14 @@ CreateArrowList(int size, COLORREF color)
     for (size_t i = 0; list && i < _countof(Arrows); i++)
     {
         HICON icon = CreateGlyphIcon(Arrows[i], size, color);
-
-        ImageList_AddIcon(list, icon);
+        int index = icon ? ImageList_AddIcon(list, icon) : -1;
         if (icon)
             DestroyIcon(icon);
+        if (index < 0)
+        {
+            ImageList_Destroy(list);
+            return NULL;
+        }
     }
     return list;
 }
@@ -46,12 +50,26 @@ NavigationButtons::~NavigationButtons()
     Destroy();
 }
 
+LRESULT CALLBACK
+NavigationButtons::WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD_PTR data)
+{
+    if (message == WM_NCDESTROY)
+    {
+        ((NavigationButtons *)data)->m_hwnd = NULL;
+        RemoveWindowSubclass(hwnd, WindowProc, id);
+    }
+    return DefSubclassProc(hwnd, message, wp, lp);
+}
+
 BOOL
 NavigationButtons::Create(HWND parent, const Theme &theme, UINT backId, UINT forwardId, LPCWSTR backTip,
                           LPCWSTR forwardTip, COLORREF glyph, COLORREF disabled)
 {
     TBBUTTON buttons[2] = { };
+    INITCOMMONCONTROLSEX controls = { sizeof(controls), ICC_BAR_CLASSES };
 
+    if (!InitCommonControlsEx(&controls))
+        return FALSE;
     m_BackId = backId;
     m_ForwardId = forwardId;
     m_Button = theme.Scale(32);
@@ -64,8 +82,15 @@ NavigationButtons::Create(HWND parent, const Theme &theme, UINT backId, UINT for
                              (HINSTANCE)GetWindowLongPtrW(parent, GWLP_HINSTANCE), NULL);
     if (!m_hwnd)
         return FALSE;
+    if (!SetWindowSubclass(m_hwnd, WindowProc, 1, (DWORD_PTR)this))
+    {
+        Destroy();
+        return FALSE;
+    }
     m_Images = CreateArrowList(m_Glyph, glyph);
     m_Disabled = CreateArrowList(m_Glyph, disabled);
+    if (!m_Images || !m_Disabled)
+        return FALSE;
     SendMessageW(m_hwnd, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
     SendMessageW(m_hwnd, TB_SETEXTENDEDSTYLE, 0, TBSTYLE_EX_MIXEDBUTTONS);
     SendMessageW(m_hwnd, TB_SETIMAGELIST, 0, (LPARAM)m_Images);
@@ -85,15 +110,21 @@ NavigationButtons::Create(HWND parent, const Theme &theme, UINT backId, UINT for
     return TRUE;
 }
 
-void
+BOOL
 NavigationButtons::SetColors(COLORREF glyph, COLORREF disabled)
 {
     HIMAGELIST images, disabledImages;
 
     if (!m_hwnd)
-        return;
+        return FALSE;
     images = CreateArrowList(m_Glyph, glyph);
     disabledImages = CreateArrowList(m_Glyph, disabled);
+    if (!images || !disabledImages)
+    {
+        if (images) ImageList_Destroy(images);
+        if (disabledImages) ImageList_Destroy(disabledImages);
+        return FALSE;
+    }
     SendMessageW(m_hwnd, TB_SETIMAGELIST, 0, (LPARAM)images);
     SendMessageW(m_hwnd, TB_SETDISABLEDIMAGELIST, 0, (LPARAM)disabledImages);
     if (m_Images)
@@ -103,6 +134,7 @@ NavigationButtons::SetColors(COLORREF glyph, COLORREF disabled)
     m_Images = images;
     m_Disabled = disabledImages;
     InvalidateRect(m_hwnd, NULL, TRUE);
+    return TRUE;
 }
 
 void
@@ -156,6 +188,8 @@ NavigationButtons::OnNotify(const NMHDR *header, LRESULT *result, COLORREF backg
         int index = (int)SendMessageW(m_hwnd, TB_COMMANDTOINDEX, draw->nmcd.dwItemSpec, 0);
         int x = (rc.left + rc.right) / 2, y = (rc.top + rc.bottom) / 2;
         Canvas canvas(draw->nmcd.hdc, draw->nmcd.rc);
+        if (!canvas.Valid())
+            return TRUE;
         HDC hdc = canvas.Dc();
 
         canvas.Fill(rc, background);

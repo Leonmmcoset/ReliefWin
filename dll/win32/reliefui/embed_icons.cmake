@@ -1,6 +1,6 @@
 file(GLOB ICONS "${ICON_DIR}/*.svg")
 list(SORT ICONS)
-set(content "#include \"shellframe.h\"\n\nnamespace ShellFrame\n{\n\nstruct ICON_SOURCE\n{\n    LPCWSTR Name;\n    const char *Svg;\n};\n\nextern const ICON_SOURCE IconSources[] =\n{\n")
+set(content "#include \"private.h\"\n\nnamespace ReliefUIImpl\n{\n\nstruct ICON_SOURCE\n{\n    LPCWSTR Name;\n    const char *Svg;\n};\n\nextern const ICON_SOURCE IconSources[] =\n{\n")
 set(count 0)
 foreach(icon ${ICONS})
     get_filename_component(name ${icon} NAME_WE)

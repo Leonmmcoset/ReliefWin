@@ -6,7 +6,7 @@
  */
 
 #include "cabinet.h"
-#include <shellframe.h>
+#include <reliefui.hpp>
 #include <commoncontrols.h>
 #include <reliefwin/dwmframe.h>
 
@@ -35,7 +35,7 @@ CabinetComposedFrame(VOID)
 void
 CabinetGetPalette(CabinetPalette *palette)
 {
-    ShellFrame::GetBandPalette(palette);
+    ReliefUI::GetBandPalette(palette);
 }
 
 HIMAGELIST
@@ -47,7 +47,7 @@ CabinetGlyphImages(const LPCWSTR *names, UINT count, int size, COLORREF color)
         return NULL;
     for (UINT i = 0; i < count; i++)
     {
-        HICON icon = ShellFrame::CreateGlyphIcon(names[i], size, color);
+        HICON icon = ReliefUI::CreateGlyphIcon(names[i], size, color);
         ImageList_AddIcon(list, icon);
         if (icon)
             DestroyIcon(icon);
@@ -176,7 +176,7 @@ RotatedGlyphIcon(LPCWSTR name, int size, COLORREF color, float angle)
         graphics.TranslateTransform(size / 2.0f, size / 2.0f);
         graphics.RotateTransform(angle);
         graphics.TranslateTransform(-size / 2.0f, -size / 2.0f);
-        ShellFrame::FillIcon(graphics, name, Gdiplus::RectF(0.0f, 0.0f, (float)size, (float)size), color);
+        ReliefUI::FillIcon(graphics, name, Gdiplus::RectF(0.0f, 0.0f, (float)size, (float)size), color);
     }
     bitmap.GetHICON(&icon);
     return icon;
@@ -334,7 +334,7 @@ CCabinetTabBand::GetWindow(HWND *window)
 void
 CCabinetTabBand::SetTabs(const CabinetTabItem *tabs, int count, int active)
 {
-    ShellFrame::TabBandItem items[32];
+    ReliefUI::TabBandItem items[32];
 
     count = min(count, (int)_countof(items));
     for (int i = 0; i < count; i++)
@@ -399,7 +399,7 @@ CCabinetAddressBand::RefreshGlyphs()
                 DestroyIcon(icon);
         }
         {
-            HICON icon = ShellFrame::CreateGlyphIcon(L"more_horizontal_20_regular", size, palette.Glyph);
+            HICON icon = ReliefUI::CreateGlyphIcon(L"more_horizontal_20_regular", size, palette.Glyph);
             ImageList_AddIcon(m_Images, icon);
             if (icon)
                 DestroyIcon(icon);
@@ -965,7 +965,7 @@ CCabinetSearchBox::RefreshGlyphs()
     if (m_Glyph)
         DestroyIcon(m_Glyph);
     CabinetGetPalette(&palette);
-    m_Glyph = ShellFrame::CreateGlyphIcon(L"search_16_regular", Scale(16), palette.Glyph);
+    m_Glyph = ReliefUI::CreateGlyphIcon(L"search_16_regular", Scale(16), palette.Glyph);
     if (m_hwnd)
         InvalidateRect(m_hwnd, NULL, TRUE);
 }

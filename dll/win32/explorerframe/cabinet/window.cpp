@@ -15,7 +15,7 @@
 #include <wincodec.h>
 #include <windowsx.h>
 #include <dwmapi.h>
-#include <shellframe.h>
+#include <reliefui.hpp>
 #include <propsys.h>
 
 #define IDC_CABINET_NAVBAR 103
@@ -269,7 +269,7 @@ CCabinetWindow::RefreshGlyphs()
     m_Images[4] = CabinetGlyphImages(ViewGlyphs, _countof(ViewGlyphs), glyph, palette.Glyph);
     if (m_PinIcon)
         DestroyIcon(m_PinIcon);
-    m_PinIcon = ShellFrame::CreateGlyphIcon(L"pin_16_regular", glyph, palette.GlyphDisabled);
+    m_PinIcon = ReliefUI::CreateGlyphIcon(L"pin_16_regular", glyph, palette.GlyphDisabled);
     if (m_NavBar)
     {
         SendMessageW(m_NavBar, TB_SETIMAGELIST, 0, (LPARAM)m_Images[0]);

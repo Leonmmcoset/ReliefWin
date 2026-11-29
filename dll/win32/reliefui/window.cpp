@@ -5,11 +5,11 @@
  * COPYRIGHT:   Copyright 2026 Ahmed ARIF <arif.ing@outlook.com>
  */
 
-#include "shellframe.h"
+#include "private.h"
 #include <uxtheme.h>
 #include <reliefwin/dwmframe.h>
 
-namespace ShellFrame
+namespace ReliefUIImpl
 {
 
 FrameWindow::FrameWindow() :
@@ -33,6 +33,17 @@ FrameWindow::~FrameWindow()
             DeleteObject(font);
         font = NULL;
     }
+}
+
+void
+FrameWindow::ReleaseClass(LPCWSTR name)
+{
+    HINSTANCE instance = NULL;
+    WNDCLASSEXW wc = { sizeof(wc) };
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       (LPCWSTR)&FrameWindow::WindowProc, &instance);
+    if (GetClassInfoExW(instance, name, &wc) && wc.lpfnWndProc == WindowProc)
+        UnregisterClassW(name, instance);
 }
 
 static COLORREF
@@ -122,9 +133,11 @@ HWND
 FrameWindow::Create(LPCWSTR className, LPCWSTR title, HICON icon, int width, int height, int showCmd)
 {
     WNDCLASSEXW wc = { sizeof(wc) };
-    HINSTANCE instance = GetModuleHandleW(NULL);
+    HINSTANCE instance = NULL;
     UINT dpi = GetDpiForSystem();
 
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       (LPCWSTR)&FrameWindow::WindowProc, &instance);
     if (!GetClassInfoExW(instance, className, &wc))
     {
         wc.cbSize = sizeof(wc);
@@ -137,6 +150,11 @@ FrameWindow::Create(LPCWSTR className, LPCWSTR title, HICON icon, int width, int
         wc.lpszClassName = className;
         if (!RegisterClassExW(&wc))
             return NULL;
+    }
+    else if (wc.lpfnWndProc != WindowProc)
+    {
+        SetLastError(ERROR_CLASS_ALREADY_EXISTS);
+        return NULL;
     }
     m_Theme.SetDpi(dpi);
     CreateWindowExW(0, className, title, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,
@@ -493,10 +511,13 @@ FrameWindow::HandleMessage(UINT msg, WPARAM wParam, LPARAM lParam)
             m_PaintRect = ps.rcPaint;
             {
                 Canvas canvas(hdc, client);
-                OnPaint(canvas, client);
+                if (canvas.Valid())
+                {
+                    OnPaint(canvas, client);
 #if !SHELLFRAME_CUSTOM_CAPTION_BUTTONS
-                ClearCaptionButtons(canvas);
+                    ClearCaptionButtons(canvas);
 #endif
+                }
             }
             EndPaint(m_hwnd, &ps);
             return 0;

@@ -251,6 +251,7 @@ set(COMPAT_RUNTIME_MODULES
     rasman
     regapi
     resampledmo
+    reliefui
     resutils
     riched20
     riched32

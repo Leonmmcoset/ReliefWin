@@ -73,7 +73,7 @@ struct CheckItem
     RECT Bounds;
 };
 
-class SettingsWindow : public ShellFrame::FrameWindow
+class SettingsWindow : public ReliefUI::FrameWindow
 {
 public:
     explicit SettingsWindow(HWND owner);
@@ -87,7 +87,7 @@ protected:
     LRESULT HandleMessage(UINT msg, WPARAM wParam, LPARAM lParam) override;
     void OnCreate() override;
     void OnLayout(const RECT &client) override;
-    void OnPaint(ShellFrame::Canvas &canvas, const RECT &client) override;
+    void OnPaint(ReliefUI::Canvas &canvas, const RECT &client) override;
     void OnThemeChanged() override;
     int CaptionHeight() const override { return m_Theme.Scale(48); }
     int GlassWidth() const override { return PanelLeft() + m_Theme.Scale(8); }
@@ -105,7 +105,7 @@ private:
     void LayoutFrame();
     int LayoutSection(int section, bool apply);
     void PaintPage(HDC hdc);
-    void PaintPreview(ShellFrame::Canvas &canvas);
+    void PaintPreview(ReliefUI::Canvas &canvas);
     void OnCommand(int id, int code);
     void OnClick(POINT pt);
     void OnHover(POINT pt);
@@ -293,16 +293,8 @@ SettingsWindow::SettingsWindow(HWND owner) :
 
 SettingsWindow::~SettingsWindow()
 {
-    if (m_hwnd)
-    {
-        HWND hwnd = m_hwnd;
-
-        if (m_Page)
-            SetWindowLongPtrW(m_Page, GWLP_USERDATA, 0);
-        SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
-        m_hwnd = NULL;
-        DestroyWindow(hwnd);
-    }
+    if (m_Page)
+        SetWindowLongPtrW(m_Page, GWLP_USERDATA, 0);
 }
 
 LRESULT CALLBACK
@@ -390,7 +382,7 @@ SettingsWindow::CreateControls()
 void
 SettingsWindow::ApplyFonts()
 {
-    HFONT font = m_Theme.Font(ShellFrame::TextStyle::Body);
+    HFONT font = m_Theme.Font(ReliefUI::TextStyle::Body);
     HWND parents[] = { m_Page, m_hwnd };
 
     for (HWND parent : parents)
@@ -680,7 +672,7 @@ SettingsWindow::LayoutSection(int section, bool apply)
     {
         case 0:
             hdc = GetDC(m_Page);
-            oldFont = SelectObject(hdc, m_Theme.Font(ShellFrame::TextStyle::Body));
+            oldFont = SelectObject(hdc, m_Theme.Font(ReliefUI::TextStyle::Body));
             {
                 int chipLeft = left;
 
@@ -851,30 +843,20 @@ SettingsWindow::ShowSection(int section)
 }
 
 void
-SettingsWindow::OnPaint(ShellFrame::Canvas &canvas, const RECT &client)
+SettingsWindow::OnPaint(ReliefUI::Canvas &canvas, const RECT &client)
 {
-    const ShellFrame::Palette &c = m_Theme.Colors();
+    const ReliefUI::Palette &c = m_Theme.Colors();
     RECT glass = { 0, 0, GlassWidth(), client.bottom }, caption = { 0, 0, client.right, CaptionHeight() };
     RECT title = { S(16), 0, PanelLeft(), CaptionHeight() };
-    COLORREF ink = Glass(ShellFrame::GlassTone::Text);
+    COLORREF ink = Glass(ReliefUI::GlassTone::Text);
 
     canvas.Fill(client, c.Window);
-    canvas.Fill(glass, Glass(ShellFrame::GlassTone::Clear));
-    canvas.Fill(caption, Glass(ShellFrame::GlassTone::Clear));
-    {
-        Gdiplus::GraphicsPath panel(Gdiplus::FillModeAlternate);
-        Gdiplus::SolidBrush fill(Gdiplus::Color(255, GetRValue(c.Window), GetGValue(c.Window), GetBValue(c.Window)));
-        float left = (float)PanelLeft(), top = (float)CaptionHeight(), diameter = (float)(S(8) * 2);
-
-        panel.AddLine(left, (float)client.bottom, left, top + diameter / 2.0f);
-        panel.AddArc(left, top, diameter, diameter, 180.0f, 90.0f);
-        panel.AddLine(left + diameter / 2.0f, top, (float)client.right, top);
-        panel.AddLine((float)client.right, top, (float)client.right, (float)client.bottom);
-        panel.CloseFigure();
-        canvas.Graphics().FillPath(&fill, &panel);
-    }
-    canvas.Text(LoadStr(IDS_SETTINGS_WINDOW).c_str(), title, GlassFont(ShellFrame::TextStyle::Caption),
-                IsActive() ? ink : Glass(ShellFrame::GlassTone::TextSecondary), DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
+    canvas.Fill(glass, Glass(ReliefUI::GlassTone::Clear));
+    canvas.Fill(caption, Glass(ReliefUI::GlassTone::Clear));
+    RECT panel = { PanelLeft(), CaptionHeight(), client.right, client.bottom };
+    canvas.FillPanel(panel, (float)S(8), c.Window);
+    canvas.Text(LoadStr(IDS_SETTINGS_WINDOW).c_str(), title, GlassFont(ReliefUI::TextStyle::Caption),
+                IsActive() ? ink : Glass(ReliefUI::GlassTone::TextSecondary), DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
     for (size_t i = 0; i < m_Rail.size(); i++)
     {
         RECT pill = m_Rail[i], icon, label;
@@ -893,7 +875,7 @@ SettingsWindow::OnPaint(ShellFrame::Canvas &canvas, const RECT &client)
         canvas.Icon(SectionIcons[i], icon, ink);
         label = pill;
         label.left += S(46);
-        canvas.Text(LoadStr(SectionNames[i]).c_str(), label, GlassFont(ShellFrame::TextStyle::Body), ink,
+        canvas.Text(LoadStr(SectionNames[i]).c_str(), label, GlassFont(ReliefUI::TextStyle::Body), ink,
                     DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_END_ELLIPSIS | DT_NOPREFIX);
     }
     canvas.Fill(m_Footer, c.Card);
@@ -901,7 +883,7 @@ SettingsWindow::OnPaint(ShellFrame::Canvas &canvas, const RECT &client)
 }
 
 void
-SettingsWindow::PaintPreview(ShellFrame::Canvas &canvas)
+SettingsWindow::PaintPreview(ReliefUI::Canvas &canvas)
 {
     Profile *profile = CurrentProfile();
     const ColorScheme &scheme = profile ? m_Edit.SchemeFor(*profile) : m_Edit.Schemes.front();
@@ -915,7 +897,7 @@ SettingsWindow::PaintPreview(ShellFrame::Canvas &canvas)
     if (!profile)
         return;
     canvas.FillRound(m_Preview, m_Theme.ScaleF(8), scheme.Background);
-    canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+    canvas.Flush();
     font = CreateFontW(-MulDiv(profile->FontSize, (int)m_Theme.Dpi(), 72), 0, 0, 0, profile->FontBold ? FW_BOLD : FW_NORMAL,
                        FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
                        FIXED_PITCH | FF_MODERN, profile->FontFace.c_str());
@@ -973,10 +955,10 @@ SettingsWindow::PaintPage(HDC hdc)
 
     GetClientRect(m_Page, &client);
     {
-        ShellFrame::Canvas canvas(hdc, client);
-        const ShellFrame::Palette &c = m_Theme.Colors();
-        HFONT body = m_Theme.Font(ShellFrame::TextStyle::Body);
-        HFONT caption = m_Theme.Font(ShellFrame::TextStyle::Caption);
+        ReliefUI::Canvas canvas(hdc, client);
+        const ReliefUI::Palette &c = m_Theme.Colors();
+        HFONT body = m_Theme.Font(ReliefUI::TextStyle::Body);
+        HFONT caption = m_Theme.Font(ReliefUI::TextStyle::Caption);
         Profile *profile = CurrentProfile();
 
         canvas.Fill(client, c.Window);

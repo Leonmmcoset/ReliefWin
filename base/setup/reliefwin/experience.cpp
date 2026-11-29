@@ -15,7 +15,7 @@ extern "C"
 #include <reliefwin/drivers/volumecrypt.h>
 #include "oobe.h"
 }
-#include <shellframe.h>
+#include <reliefui.hpp>
 #include <iphlpapi.h>
 #include <lm.h>
 #include <shellapi.h>
@@ -25,7 +25,7 @@ extern "C"
 #include <vector>
 #include "resource.h"
 
-using namespace ShellFrame;
+using namespace ReliefUI;
 
 namespace
 {

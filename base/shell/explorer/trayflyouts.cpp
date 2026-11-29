@@ -3,7 +3,7 @@
 #include <commctrl.h>
 #include <windowsx.h>
 #include <reliefwin/dwmframe.h>
-#include <shellframe.h>
+#include <reliefui.hpp>
 #include <winioctl.h>
 #include <ntddvdeo.h>
 #include <reliefwin/rddm/rxgkmonitor.h>
@@ -683,7 +683,7 @@ public:
         if (!m_hFont)
             m_hFont = TfyCreateFont(12, FW_NORMAL);
         if (!m_bFrameStarted)
-            m_bFrameStarted = ShellFrame::Startup();
+            m_bFrameStarted = ReliefUI::Startup();
 
         BuildCards(pahWnd, cWindows);
         LayoutCards();
@@ -772,7 +772,7 @@ public:
             if (bHot && m_bFrameStarted)
             {
                 COLORREF crX = m_bCloseHot ? RGB(232, 17, 35) : m_Pal.DimText;
-                HICON hGlyph = ShellFrame::CreateGlyphIcon(L"dismiss_16_regular", Sc(16), crX);
+                HICON hGlyph = ReliefUI::CreateGlyphIcon(L"dismiss_16_regular", Sc(16), crX);
 
                 if (hGlyph)
                 {
@@ -967,7 +967,7 @@ public:
         }
         if (m_bFrameStarted)
         {
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             m_bFrameStarted = FALSE;
         }
         return 0;
@@ -4158,7 +4158,7 @@ public:
         m_pszGlyph = pszGlyph;
         m_bEnabled = bEnabled;
         if (!m_bFrameStarted)
-            m_bFrameStarted = ShellFrame::Startup();
+            m_bFrameStarted = ReliefUI::Startup();
         m_nPercent = max(0, min(nPercent, 100));
         SetTimer(TFY_TIMER_OSDHIDE, TFY_OSD_VISIBLE_MS, NULL);
 
@@ -4223,7 +4223,7 @@ public:
         if (m_pszGlyph)
         {
             int cx = m_rcIcon.right - m_rcIcon.left;
-            HICON hGlyph = m_bFrameStarted ? ShellFrame::CreateGlyphIcon(m_pszGlyph, cx, crInk) : NULL;
+            HICON hGlyph = m_bFrameStarted ? ReliefUI::CreateGlyphIcon(m_pszGlyph, cx, crInk) : NULL;
 
             if (hGlyph)
             {
@@ -4244,9 +4244,9 @@ public:
         rcFill.right = m_rcBar.left + MulDiv(m_nPercent, m_rcBar.right - m_rcBar.left, 100);
         if (m_bFrameStarted)
         {
-            ShellFrame::FillRoundSmooth(hdcMem, m_rcBar, (float)Sc(2), crTrack);
+            ReliefUI::FillRoundSmooth(hdcMem, m_rcBar, (float)Sc(2), crTrack);
             if (rcFill.right > rcFill.left)
-                ShellFrame::FillRoundSmooth(hdcMem, rcFill, (float)Sc(2), crFill);
+                ReliefUI::FillRoundSmooth(hdcMem, rcFill, (float)Sc(2), crFill);
         }
         else
         {
@@ -4322,7 +4322,7 @@ public:
         if (m_hFont) { DeleteObject(m_hFont); m_hFont = NULL; }
         if (m_bFrameStarted)
         {
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             m_bFrameStarted = FALSE;
         }
         return 0;
@@ -4722,7 +4722,7 @@ public:
         m_pvShot = pvShot;
         m_cxShot = cxShot;
         m_cyShot = cyShot;
-        m_bFrameStarted = ShellFrame::Startup();
+        m_bFrameStarted = ReliefUI::Startup();
         StartMenu2_GetFlyoutPalette(&m_Pal);
         m_hFont = TfyCreateFont(14, FW_SEMIBOLD);
         m_hFontSmall = TfyCreateFont(12, FW_NORMAL);
@@ -4831,7 +4831,7 @@ public:
 
     VOID DrawGlyph(HDC hdc, LPCWSTR pszGlyph, int x, int y, int cx, COLORREF cr)
     {
-        HICON hGlyph = m_bFrameStarted ? ShellFrame::CreateGlyphIcon(pszGlyph, cx, cr) : NULL;
+        HICON hGlyph = m_bFrameStarted ? ReliefUI::CreateGlyphIcon(pszGlyph, cx, cr) : NULL;
 
         if (hGlyph)
         {
@@ -4877,7 +4877,7 @@ public:
 
             if (m_bFrameStarted)
             {
-                ShellFrame::FillRoundSmooth(hdcMem, rcHot, (float)Sc(4), m_Pal.HotFill);
+                ReliefUI::FillRoundSmooth(hdcMem, rcHot, (float)Sc(4), m_Pal.HotFill);
             }
             else
             {
@@ -5063,7 +5063,7 @@ public:
         if (m_hbmShot) { DeleteObject(m_hbmShot); m_hbmShot = NULL; }
         if (m_bFrameStarted)
         {
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             m_bFrameStarted = FALSE;
         }
         return 0;
@@ -8312,8 +8312,8 @@ public:
             TfyFillRound(hdc, &rcHot, Sc(3), TfyMix(crBack, m_Pal.PanelText, m_bReveal ? 50 : 30), crBack);
         }
         if (!m_bFrameStarted)
-            m_bFrameStarted = ShellFrame::Startup();
-        hGlyph = m_bFrameStarted ? ShellFrame::CreateGlyphIcon(L"eye_20_regular", cx, m_Pal.PanelText) : NULL;
+            m_bFrameStarted = ReliefUI::Startup();
+        hGlyph = m_bFrameStarted ? ReliefUI::CreateGlyphIcon(L"eye_20_regular", cx, m_Pal.PanelText) : NULL;
         if (!hGlyph)
             return;
         DrawIconEx(hdc, (prc->left + prc->right - cx) / 2, (prc->top + prc->bottom - cx) / 2, hGlyph, cx, cx, 0, NULL, DI_NORMAL);
@@ -9562,7 +9562,7 @@ public:
         if (m_hFontRow) { DeleteObject(m_hFontRow); m_hFontRow = NULL; }
         if (m_bFrameStarted)
         {
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             m_bFrameStarted = FALSE;
         }
         return 0;
@@ -11317,7 +11317,7 @@ public:
         if (!m_hFontSmall)
             m_hFontSmall = TfyCreateFont(11, FW_NORMAL);
         if (!m_bFrameStarted)
-            m_bFrameStarted = ShellFrame::Startup();
+            m_bFrameStarted = ReliefUI::Startup();
         m_bBattery = GetSystemPowerStatus(&m_sps) && m_sps.BatteryFlag != 128 && m_sps.BatteryFlag != 255;
         m_bPane = !IsThemeActive();
         m_bSlideFromRight = m_bPane;
@@ -11582,13 +11582,13 @@ public:
         }
     }
 
-    VOID PaneHover(ShellFrame::Canvas &canvas, const RECT *prc, int iHit)
+    VOID PaneHover(ReliefUI::Canvas &canvas, const RECT *prc, int iHit)
     {
         if (m_iHot == iHit)
             canvas.Fill(*prc, TfyMix(m_Pal.PanelBg, m_Pal.PanelText, m_iPressed == iHit ? 44 : 24));
     }
 
-    VOID PaintPane(ShellFrame::Canvas &canvas, const RECT &rc)
+    VOID PaintPane(ReliefUI::Canvas &canvas, const RECT &rc)
     {
         static const LPCWSTR s_Links[TFY_PANE_LINKS] = { L"Control Panel", L"Personalization", L"PC info", L"Help" };
         COLORREF crActive = TfyMix(m_Pal.PanelBg, m_Pal.PanelText, 36);
@@ -11894,13 +11894,13 @@ public:
         return TfyMix(m_Pal.PanelBg, m_Pal.PanelText, bPressed ? 16 : (bHot ? 34 : 24));
     }
 
-    VOID DrawHoverPill(ShellFrame::Canvas &canvas, const RECT *prc, int iHit)
+    VOID DrawHoverPill(ReliefUI::Canvas &canvas, const RECT *prc, int iHit)
     {
         if (m_iHot == iHit)
             canvas.FillRound(*prc, (float)Sc(6), TfyMix(m_Pal.PanelBg, m_Pal.PanelText, m_iPressed == iHit ? 22 : 36));
     }
 
-    VOID CenterGlyph(ShellFrame::Canvas &canvas, const RECT *prc, int size, LPCWSTR pszGlyph, COLORREF crGlyph)
+    VOID CenterGlyph(ReliefUI::Canvas &canvas, const RECT *prc, int size, LPCWSTR pszGlyph, COLORREF crGlyph)
     {
         RECT rc;
 
@@ -11911,7 +11911,7 @@ public:
         canvas.Icon(pszGlyph, rc, crGlyph);
     }
 
-    VOID DrawTile(ShellFrame::Canvas &canvas, UINT i)
+    VOID DrawTile(ReliefUI::Canvas &canvas, UINT i)
     {
         TFYQSTILE *pTile = &m_Tiles[i];
         BOOL bMoreHot = m_iHot == TFY_QSHIT_ARROW + (int)i;
@@ -11929,10 +11929,9 @@ public:
                 rcHot.left = pTile->rcMore.left;
             else if (bSplit)
                 rcHot.right = pTile->rcMore.left;
-            canvas.Graphics().SetClip(Gdiplus::Rect(rcHot.left, rcHot.top, rcHot.right - rcHot.left,
-                                                    rcHot.bottom - rcHot.top));
+            canvas.SetClip(rcHot);
             canvas.FillRound(pTile->rc, (float)Sc(18), CardFill(TRUE, m_iPressed == m_iHot));
-            canvas.Graphics().ResetClip();
+            canvas.ResetClip();
         }
         if (bSplit)
         {
@@ -11967,12 +11966,12 @@ public:
                         DT_LEFT | DT_TOP | DT_SINGLELINE | DT_END_ELLIPSIS);
     }
 
-    VOID DrawSlider(ShellFrame::Canvas &canvas)
+    VOID DrawSlider(ReliefUI::Canvas &canvas)
     {
         DrawSliderAt(canvas, m_rcSlider, m_nMaster, m_iHot == TFY_QSHIT_SLIDER || m_bDragSlider);
     }
 
-    VOID DrawSliderAt(ShellFrame::Canvas &canvas, const RECT &rcSlider, int nPercent, BOOL bHot)
+    VOID DrawSliderAt(ReliefUI::Canvas &canvas, const RECT &rcSlider, int nPercent, BOOL bHot)
     {
         int xFill = rcSlider.left + MulDiv(nPercent, rcSlider.right - rcSlider.left, 100);
         int cyMid = (rcSlider.top + rcSlider.bottom) / 2;
@@ -11988,7 +11987,7 @@ public:
         canvas.FillEllipse(rcDot, m_Pal.AccentBg);
     }
 
-    VOID DrawBrightness(ShellFrame::Canvas &canvas)
+    VOID DrawBrightness(ReliefUI::Canvas &canvas)
     {
         WCHAR szValue[8];
         RECT rcValue;
@@ -12004,7 +12003,7 @@ public:
         canvas.Text(szValue, rcValue, m_hFont, m_Pal.PanelText, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     }
 
-    VOID DrawSound(ShellFrame::Canvas &canvas)
+    VOID DrawSound(ReliefUI::Canvas &canvas)
     {
         LPCWSTR pszSpeaker;
 
@@ -12034,13 +12033,13 @@ public:
         GetClientRect(&rc);
         if (m_bPane)
         {
-            ShellFrame::Canvas canvas(hdcWnd, rc);
+            ReliefUI::Canvas canvas(hdcWnd, rc);
 
             PaintPane(canvas, rc);
         }
         else
         {
-            ShellFrame::Canvas canvas(hdcWnd, rc);
+            ReliefUI::Canvas canvas(hdcWnd, rc);
 
             canvas.Fill(rc, m_Pal.PanelBg);
             for (UINT i = 0; i < m_cTiles; i++)
@@ -12067,7 +12066,7 @@ public:
                 else
                     nBattery = IDI_FLU_BATT4;
                 DrawHoverPill(canvas, &m_rcBattery, TFY_QSHIT_BATTERY);
-                canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+                canvas.Flush();
                 rcIcon.right = rcIcon.left + Sc(32);
                 TfyDrawFluent(canvas.Dc(), &rcIcon, nBattery);
                 rcText.left = rcIcon.right;
@@ -12077,7 +12076,7 @@ public:
             }
             DrawHoverPill(canvas, &m_rcSettings, TFY_QSHIT_SETTINGS);
             CenterGlyph(canvas, &m_rcSettings, Sc(20), L"settings_20_regular", m_Pal.PanelText);
-            canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+            canvas.Flush();
             TfyDrawFlyoutFrame(canvas.Dc(), &rc, &m_Pal);
         }
         EndPaint(&ps);
@@ -12354,7 +12353,7 @@ public:
         }
         if (m_bFrameStarted)
         {
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             m_bFrameStarted = FALSE;
         }
         m_Fallback.Close();
@@ -12577,7 +12576,7 @@ public:
         if (!m_hFontSmall)
             m_hFontSmall = TfyCreateFont(11, FW_NORMAL);
         if (!m_bFrameStarted)
-            m_bFrameStarted = ShellFrame::Startup();
+            m_bFrameStarted = ReliefUI::Startup();
         m_rcAnchor = *prcAnchor;
         Reload();
         Layout();
@@ -12598,7 +12597,7 @@ public:
         return TFY_BTHIT_NONE;
     }
 
-    VOID PaintDevices(ShellFrame::Canvas &canvas)
+    VOID PaintDevices(ReliefUI::Canvas &canvas)
     {
         LPCWSTR pszEmpty = NULL;
 
@@ -12642,7 +12641,7 @@ public:
 
         GetClientRect(&rc);
         {
-            ShellFrame::Canvas canvas(hdcWnd, rc);
+            ReliefUI::Canvas canvas(hdcWnd, rc);
             RECT rcTitle = { m_rcBack.right + Sc(8), m_rcBack.top, m_rcSwitch.left - Sc(8), m_rcBack.bottom };
             RECT rcArrow = { m_rcBack.left + Sc(8), m_rcBack.top + Sc(8), m_rcBack.right - Sc(8), m_rcBack.bottom - Sc(8) };
             RECT rcSep = { 0, m_yFooter, rc.right, m_yFooter + 1 };
@@ -12659,7 +12658,7 @@ public:
             rcLinkText.left += Sc(4);
             canvas.Text(L"More Bluetooth settings", rcLinkText, m_hFontRow, m_Pal.PanelText,
                         DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-            canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+            canvas.Flush();
             TfyDrawFluent(canvas.Dc(), &rcArrow, IDI_FLU_ARROWLEFT);
             TfyDrawSwitch(canvas.Dc(), &m_rcSwitch, TfyDevicesOn(&m_Radios), m_iHot == TFY_BTHIT_SWITCH,
                           m_Radios.cDevices != 0, &m_Pal);
@@ -12913,7 +12912,7 @@ public:
         if (!m_hFontTitle)
             m_hFontTitle = TfyCreateFont(14, FW_SEMIBOLD);
         if (!m_bFrameStarted)
-            m_bFrameStarted = ShellFrame::Startup();
+            m_bFrameStarted = ReliefUI::Startup();
         Layout(prcQuickSettings->right - prcQuickSettings->left);
         BeginFlyoutOpen(m_hWnd, prcQuickSettings->left, prcQuickSettings->top - Sc(12) - m_size.cy,
                         m_size.cx, m_size.cy, m_Pal.PanelBg, FALSE);
@@ -12950,7 +12949,7 @@ public:
 
         GetClientRect(&rc);
         {
-            ShellFrame::Canvas canvas(hdc, rc);
+            ReliefUI::Canvas canvas(hdc, rc);
 
             canvas.Fill(rc, m_Pal.PanelBg);
             canvas.Text(m_Media.szApp, m_rcApp, m_hFontApp, m_Pal.DimText,
@@ -12976,7 +12975,7 @@ public:
                 rcGlyph.bottom = rcGlyph.top + Sc(16);
                 canvas.Icon(pszGlyph, rcGlyph, m_Pal.PanelText);
             }
-            canvas.Graphics().Flush(Gdiplus::FlushIntentionSync);
+            canvas.Flush();
             if (m_Media.hIcon)
             {
                 DrawIconEx(canvas.Dc(), m_rcIcon.left, m_rcIcon.top, m_Media.hIcon,
@@ -13072,7 +13071,7 @@ public:
         if (m_hFontTitle) { DeleteObject(m_hFontTitle); m_hFontTitle = NULL; }
         if (m_bFrameStarted)
         {
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             m_bFrameStarted = FALSE;
         }
         return 0;

@@ -5,11 +5,11 @@
  * COPYRIGHT:   Copyright 2026 Ahmed ARIF <arif.ing@outlook.com>
  */
 
-#include "shellframe.h"
+#include "private.h"
 #include <reliefwin/dwmframe.h>
 #include <reliefwin/dwmsettings.h>
 
-namespace ShellFrame
+namespace ReliefUIImpl
 {
 
 static COLORREF

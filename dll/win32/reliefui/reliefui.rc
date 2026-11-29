@@ -1,0 +1,49 @@
+#include <windef.h>
+#include <winuser.h>
+
+#define REACTOS_VERSION_DLL
+#define REACTOS_STR_FILE_DESCRIPTION "ReliefUI Desktop User Interface Library"
+#define REACTOS_STR_INTERNAL_NAME "reliefui"
+#define REACTOS_STR_ORIGINAL_FILENAME "reliefui.dll"
+#include <reliefwin/version.rc>
+
+#pragma code_page(65001)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+STRINGTABLE
+BEGIN
+    100 "Dismiss"
+    200 "OK"
+    201 "Yes"
+    202 "No"
+    203 "Cancel"
+    204 "Retry"
+    205 "Close"
+    210 "Show details"
+    211 "Hide details"
+END
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+STRINGTABLE
+BEGIN
+    100 "关闭"
+    200 "确定"
+    201 "是"
+    202 "否"
+    203 "取消"
+    204 "重试"
+    205 "关闭"
+    210 "显示详情"
+    211 "收起详情"
+END
+LANGUAGE LANG_JAPANESE, SUBLANG_DEFAULT
+STRINGTABLE
+BEGIN
+    100 "閉じる"
+    200 "OK"
+    201 "はい"
+    202 "いいえ"
+    203 "キャンセル"
+    204 "再試行"
+    205 "閉じる"
+    210 "詳細を表示"
+    211 "詳細を隠す"
+END

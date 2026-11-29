@@ -21,7 +21,7 @@
 
 #include "precomp.h"
 #include <commoncontrols.h>
-#include <shellframe.h>
+#include <reliefui.hpp>
 
 static const WCHAR szTrayNotifyWndClass[] = L"TrayNotifyWnd";
 
@@ -235,7 +235,7 @@ class CTrayQuickSettingsButton :
         ShellDrawTrayPill(hdc, &rcPill, iState);
         if (!pThis->m_bFrameStarted)
             return;
-        hIcon = ShellFrame::CreateGlyphIcon(L"toggle_multiple_20_regular", cx,
+        hIcon = ReliefUI::CreateGlyphIcon(L"toggle_multiple_20_regular", cx,
                                             ShellTaskbarIsLight() ? RGB(25, 25, 25) : RGB(255, 255, 255));
         if (!hIcon)
             return;
@@ -258,7 +258,7 @@ public:
         if (!m_hWnd)
             return NULL;
 
-        m_bFrameStarted = ShellFrame::Startup();
+        m_bFrameStarted = ReliefUI::Startup();
         if (!LoadStringW(hExplorerInstance, IDS_TRAYQUICKSETTINGS_TOOLTIP, m_szTip, _countof(m_szTip)))
             StringCchCopyW(m_szTip, _countof(m_szTip), L"Quick settings");
         m_Tooltip.Create(m_hWnd, WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP);

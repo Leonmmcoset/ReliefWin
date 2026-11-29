@@ -169,7 +169,7 @@ wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR commandLine, int showCmd
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     InitCommonControlsEx(&controls);
-    ShellFrame::Startup();
+    ReliefUI::Startup();
 
     argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     for (int i = 1; argv && i < argc; i++)
@@ -209,7 +209,7 @@ wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR commandLine, int showCmd
         if (!window.Open(showCmd, profile, command, directory))
         {
             g_Window = NULL;
-            ShellFrame::Shutdown();
+            ReliefUI::Shutdown();
             CoUninitialize();
             return 1;
         }
@@ -226,7 +226,7 @@ wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR commandLine, int showCmd
         g_Window = NULL;
     }
 
-    ShellFrame::Shutdown();
+    ReliefUI::Shutdown();
     CoUninitialize();
     return (int)msg.wParam;
 }

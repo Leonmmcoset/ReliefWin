@@ -44,7 +44,7 @@ replays region/time-zone/name operations and resumes the recorded account.
   five bytes, `zh-CN`, `en-US` or `ja-JP`). This is a ReliefWin-private format.
 * ReliefWin encryption status contract: `sdk/include/reliefwin/drivers/volumecrypt.h`
   and `drivers/crypto/reliefcrypt/io.c`. This is a ReliefWin-private IOCTL.
-* Icons: existing, unmodified Fluent UI System Icons from `base/shell/shellframe`;
+* Icons: existing, unmodified Fluent UI System Icons from `dll/win32/reliefui`;
   product logo: existing `base/setup/reliefwin/res/reliefwin.ico`.
 
 ## Focused checks

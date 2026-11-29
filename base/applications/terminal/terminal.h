@@ -18,7 +18,7 @@
 #include <dwmapi.h>
 #include <uxtheme.h>
 #include <gdiplus.h>
-#include <shellframe.h>
+#include <reliefui.hpp>
 
 #include <memory>
 #include <string>
@@ -175,7 +175,7 @@ private:
     SIZE m_BufferSize = {};
 };
 
-class TerminalWindow : public ShellFrame::FrameWindow, public ShellFrame::TabBandHost
+class TerminalWindow : public ReliefUI::FrameWindow, public ReliefUI::TabBandHost
 {
 public:
     TerminalWindow();
@@ -195,7 +195,7 @@ protected:
     LRESULT HandleMessage(UINT msg, WPARAM wParam, LPARAM lParam) override;
     void OnCreate() override;
     void OnLayout(const RECT &client) override;
-    void OnPaint(ShellFrame::Canvas &canvas, const RECT &client) override;
+    void OnPaint(ReliefUI::Canvas &canvas, const RECT &client) override;
     void OnThemeChanged() override;
     int CaptionHeight() const override;
     void OnTabSelect(int index) override;
@@ -227,7 +227,7 @@ private:
 
     TermView m_View;
     std::vector<Tab *> m_Tabs;
-    ShellFrame::TabBand m_Band;
+    ReliefUI::TabBand m_Band;
     HFONT m_TabFont = NULL;
     int m_Active = -1;
     UINT m_NextSessionId = 1;

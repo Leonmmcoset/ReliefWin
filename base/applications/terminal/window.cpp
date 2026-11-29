@@ -289,7 +289,7 @@ ProgramMenuBitmap(const std::wstring &commandLine, int size)
 void
 TerminalWindow::InvalidateTabs()
 {
-    std::vector<ShellFrame::TabBandItem> items(m_Tabs.size());
+    std::vector<ReliefUI::TabBandItem> items(m_Tabs.size());
     std::vector<std::wstring> titles(m_Tabs.size());
 
     if (!m_Band.Window())
@@ -310,9 +310,9 @@ TerminalWindow::InvalidateTabs()
 }
 
 void
-TerminalWindow::OnPaint(ShellFrame::Canvas &canvas, const RECT &client)
+TerminalWindow::OnPaint(ReliefUI::Canvas &canvas, const RECT &client)
 {
-    const ShellFrame::Palette &c = m_Theme.Colors();
+    const ReliefUI::Palette &c = m_Theme.Colors();
     RECT strip = client;
     COLORREF content = SchemeBackground();
 
